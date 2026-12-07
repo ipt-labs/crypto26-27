@@ -1,15 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Перевірка реалізації через тестовий сервер
-http://asymcryptwebservice.appspot.com/?section=rsa
-
-Скрипт інтерактивний: генерує ВАШУ пару ключів, друкує значення у hex
-і просить ввести (скопіювати) значення, які видав сервер.
-Сервер працює з hex-числами без префікса 0x.
-
-Запуск:  python server_test.py
-"""
-
 import random
 from rsa_lab import (random_prime, GenerateKeyPair, Encrypt, Decrypt,
                      Sign, Verify, SendKey, ReceiveKey, to_hex)
@@ -45,7 +33,7 @@ def ask_text(prompt, n):
 
 
 def main():
-    bits = 256                                   # біт на кожне просте -> n ~ 512 біт
+    bits = 256                                   
     while True:
         p, q = random_prime(bits), random_prime(bits)
         try:
@@ -110,7 +98,6 @@ def main():
             print("Підпис сервера вірний:", Verify(M, S, server_pub))
 
         elif choice == "5":
-            # Умова протоколу: модуль одержувача (сервера) >= нашого модуля
             if server_n < n:
                 print("Потрібно server n >= ваш n. Візьміть ключ сервера більшого")
                 print("розміру (напр. 1024 біт) через пункт 7.")
@@ -124,7 +111,6 @@ def main():
             print("   і Exponent. Сервер має повернути k і підтвердити підпис.")
 
         elif choice == "6":
-            # Тут відправник - сервер, тому потрібно ваш n >= server n
             if n < server_n:
                 print("Потрібно ваш n >= server n. Візьміть ключ сервера меншого")
                 print("розміру (напр. 256 біт) через пункт 7.")
