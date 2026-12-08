@@ -62,6 +62,64 @@ def main(input_file, output_dir, max_period):
     if len(text) < 2 * max_period:
         raise ValueError("Недостатньо тексту: потрібні принаймні дві літери в кожній послідовності.")
 
+    # Завантаження статистики КП1 із CSV.
+    reference_file = (
+        Path(__file__).resolve().parent / "frequencies_lab1.csv"
+    )
+
+    if not reference_file.is_file():
+        raise FileNotFoundError(
+            f"Не знайдено файл частот КП1: {reference_file}"
+        )
+
+    frequencies = {}
+
+    with reference_file.open(
+        encoding="utf-8-sig", newline=""
+    ) as file:
+        reader = csv.DictReader(file, delimiter=";")
+
+        for row in reader:
+            letter = row["Літера"].strip()
+            frequency = float(
+                row["Відносна частота"].strip().replace(",", ".")
+            )
+
+            if letter in frequencies:
+                raise ValueError(
+                    f"Літера {letter!r} повторюється у CSV."
+                )
+
+            frequencies[letter] = frequency
+
+    if set(frequencies) != set(ALPHABET):
+        raise ValueError(
+            "CSV повинен містити всі 32 літери алфавіту без пробілу."
+        )
+
+    if any(
+        not 0 <= value < float("inf")
+        for value in frequencies.values()
+    ):
+        raise ValueError(
+            "Частоти повинні бути скінченними та невід’ємними."
+        )
+
+    total = sum(frequencies.values())
+
+    if not 0 < total < float("inf"):
+        raise ValueError("Некоректна сума частот КП1.")
+
+    frequencies = {
+        letter: value / total
+        for letter, value in frequencies.items()
+    }
+
+    language_ic = sum(
+        probability ** 2
+        for probability in frequencies.values()
+    )
+
     rows = [analyze_period(text, r) for r in range(1, max_period + 1)]
     ranked = sorted(rows, key=lambda row: row["mean_ic"], reverse=True)
     primary = ranked[0]
@@ -91,31 +149,16 @@ def main(input_file, output_dir, max_period):
                     for c in reasons]
 
     lines = [
-        "КП2. ЗАВДАННЯ 2. ВИЗНАЧЕННЯ ПЕРІОДУ ШИФРУ ВІЖЕНЕРА",
-        f"Вхідний файл: {input_file.name}",
-        f"Кількість літер: {len(text)}; алфавіт: {len(ALPHABET)} літери.",
-        f"Індекс усього шифртексту: {coincidence_index(text):.9f}",
-        f"Орієнтир рівномірної моделі: 1/32 = {1 / 32:.9f}",
-        "Мовні частоти з КП1 не надані; конкретне теоретичне мовне значення не підставляється.",
+        f"Довжина шифртексту: {len(text)}",
+        f"Індекс шифртексту: {coincidence_index(text):.9f}",
+        f"Мовний індекс КП1: {language_ic:.9f}",
+        f"Знайдений період: {r}",
         "",
-        "МЕТОДИ",
-        "1. Для кожного r формуються послідовності text[j::r].",
-        "   Обчислюються їх індекси та незважене середнє цих індексів.",
-        "2. D_r — кількість рівностей text[i] == text[i+r].",
-        "   D_r/(n-r) — частка збігів із поправкою на кількість порівнянь.",
-        "",
-        f"ПОВНА ТАБЛИЦЯ ДЛЯ r=1..{max_period}",
+        "ТАБЛИЦЯ ПЕРІОДІВ",
         format_table(rows),
         "",
-        "ОСНОВНИЙ КАНДИДАТ",
-        f"r={r}: середній I={primary['mean_ic']:.9f}; "
-        f"D_r={primary['matches']}; частка збігів={primary['match_rate']:.9f}.",
-        f"Послідовності мають по {primary['min_length']}–{primary['max_length']} літер.",
-        "За правильного періоду кожна послідовність зашифрована постійним зсувом.",
-        "Цей зсув зберігає індекс, оскільки лише переставляє частоти літер.",
-        "",
-        "АЛЬТЕРНАТИВНІ КАНДИДАТИ ТА КРАТНІ ПЕРІОДИ",
-        format_table(alternatives)
+        "АЛЬТЕРНАТИВНІ КАНДИДАТИ",
+        format_table(alternatives),
     ]
 
     output_dir.mkdir(parents=True, exist_ok=True)

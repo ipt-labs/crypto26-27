@@ -67,7 +67,6 @@ def number_bigram(value: int) -> str:
 
 
 def bigram_stats(text: str) -> Counter[str]:
-    """Non-overlapping bigrams (positions 0-1, 2-3, ...)."""
     return Counter(text[i:i+2] for i in range(0, len(text)-1, 2))
 
 
