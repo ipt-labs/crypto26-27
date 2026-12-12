@@ -1,0 +1,11 @@
+source,rank,bigram,count,frequency
+reference,1,то,7636,0.018238229
+reference,2,ов,5278,0.012606256
+reference,3,не,5159,0.012322030
+reference,4,на,5023,0.011997201
+reference,5,но,5019,0.011987647
+ciphertext,1,ве,94,0.027199074
+ciphertext,2,да,56,0.016203704
+ciphertext,3,эб,43,0.012442130
+ciphertext,4,ме,40,0.011574074
+ciphertext,5,мо,40,0.011574074
