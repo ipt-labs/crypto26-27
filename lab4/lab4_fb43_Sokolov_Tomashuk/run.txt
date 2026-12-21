@@ -1,0 +1,12 @@
+A {'p_bits': 256, 'q_bits': 256, 'distinct': True, 'n_bits': 511, 'gcd_e_phi': 1, 'e_in_range': True, 'ed_mod_phi': 1}
+p = 79237774602172071974097964190718423371786465856634152643501700522105371574639 | rejected: 120
+q = 63653636720535224831641616483369003363738118160858086705258453994913587197983 | rejected: 37
+Encryption/decryption: True
+Signature: True
+B {'p_bits': 256, 'q_bits': 256, 'distinct': True, 'n_bits': 511, 'gcd_e_phi': 1, 'e_in_range': True, 'ed_mod_phi': 1}
+p1 = 88714193699855627773628904248693279099009482243480800967936736232509805200489 | rejected: 46
+q1 = 65388026698834704325438745265280573648163908661992255014686402062590430644953 | rejected: 4
+Encryption/decryption: True
+Signature: True
+Protocol: True
+Full numerical results: results.json
